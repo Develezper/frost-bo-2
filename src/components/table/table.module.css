@@ -1,0 +1,62 @@
+.table::-webkit-scrollbar {
+    background-color: #dcdcda;
+    width: 5px;
+    border-radius: 10px;
+}
+
+.table::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+}
+
+/* estilos para los items */
+.item {
+    width: 35%;
+    text-align: left;
+    padding: 0.5rem 0;
+    overflow: hidden;
+    margin:auto;
+    padding-left: 5px;
+    font-size: 0.8rem;
+    display: flex;
+    cursor: pointer;
+}
+.containerMessage{
+    margin-top:30px;
+    display:grid;
+    gap: 10px;
+    align-items: center;
+    text-align:center;
+    height: 10vh;
+}
+.title{
+    color:rgb(90, 93, 94);
+    font-size: 20px;
+    font-weight:bold;
+}
+.buttonContainer {
+    width: 100%;
+}
+.buttonContainer button {
+    width: 100px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 1rem;
+    color: #fff;
+    background-color: #2f78ae;
+  }
+/*estilos para los headers*/
+.headers {
+    width: 20%;
+    text-align: "left"; 
+    text-transform: capitalize;
+    padding-bottom: 0.5rem;
+    padding-top: 0.5rem;
+    padding-left: 5px;
+    font-weight: 600;
+    border-bottom: 1px solid #c2c2be; 
+}
