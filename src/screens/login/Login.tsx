@@ -7,9 +7,7 @@ import { ENDPOINT } from "../../config"
 import { Session } from "../../types"
 import Loader from "../../components/Loader/Loader";
 
-
 function Login() {
-
   const navigate = useNavigate()
 
   const [login, setLogin] = useState({
@@ -18,26 +16,26 @@ function Login() {
   })
 
   const [isLoading, setIsLoading] = useState<boolean>(false)
-  const [isError, setIsError] = useState<boolean>(false)
-  const [errorMessage, setErrorMessage] = useState({
+  const [serverError, setServerError] = useState<string>("")
+  const [validationErrors, setValidationErrors] = useState({
     numIdent: '',
     password: ''
   })
 
   const onSubmit = () => {
-
+    // Validate required fields locally before making the API call
     if(login.numIdent === '' || login.password === ''){
-      // setIsError(true)
-      setErrorMessage({
+      setValidationErrors({
         numIdent: 'Este campo no puede estar vacio',
         password: 'Este campo no puede estar vacio'
       })
       return
     }
     
-    setIsError(false)
+    // Clear previous errors and initialize the loading state
+    setServerError("")
     setIsLoading(true)
-    setErrorMessage({numIdent: '', password: ''})
+    setValidationErrors({numIdent: '', password: ''})
 
     fetch(`${ENDPOINT.auth.login}`, {
       method: "POST",
@@ -45,28 +43,40 @@ function Login() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(login),
-    }).then((res) => {
-      setIsLoading(true)
+    })
+    .then((res) => {
       if (res.ok) {
         return res.json()
       }
-      if (res.status === 400) {
-        setIsError(true)
+      
+      // Handle specific HTTP error codes to provide accurate user feedback
+      if (res.status === 404) {
+        throw new Error("Error de conexión con el servidor (404).")
       }
+      if (res.status === 400 || res.status === 401) { 
+        throw new Error("Usuario o contraseña incorrectos")
+      }
+      
+      // Catch-all for unexpected server errors (e.g., 500, 503)
+      throw new Error("Ocurrió un error inesperado en el servidor. Intenta más tarde.")
     })
     .then((data: Session) => {
+      // Check for logical errors returned by the API despite a 200 OK status
       if (data.success === false) {
-        setIsError(true)
+        setServerError("Usuario o contraseña incorrectos") 
       } else {
+        // Save session data and redirect the user upon successful authentication
         localStorage.setItem("key", data.token)
         localStorage.setItem("user", JSON.stringify(data.user))
         navigate("bo", { replace: true })
       }
     })
-    .catch(() => {
-      setIsError(true)
+    .catch((error) => {
+      // Display the specific error message caught from the promise chain
+      setServerError(error.message) 
     })
     .finally(() => {
+      // Ensure the loader is always hidden, regardless of success or failure
       setIsLoading(false)
     })
   }
@@ -77,14 +87,9 @@ function Login() {
 
   return (
     <>
-    
-      <section
-        className={styles.login}
-      >
+      <section className={styles.login}>
         {isLoading ? <div className={styles.loaderContainer}><Loader/></div> :
-        <div
-          className={styles.wrapper}
-        >
+        <div className={styles.wrapper}>
           <img src={Logo} alt="logo" width={100} height={80}  />
           <h3 className={styles.title} style={{color: THEME.primary}}>Bienvenido</h3>
           <div className={styles.inputsContainer} >
@@ -98,45 +103,40 @@ function Login() {
                   value={login.numIdent}
                 />
                 {
-                errorMessage.numIdent.length > 0 && (
-                      <p className={styles.error} style={{fontSize: 12}}>{errorMessage.numIdent}</p>
+                  validationErrors.numIdent.length > 0 && (
+                      <p className={styles.error} style={{fontSize: 12}}>{validationErrors.numIdent}</p>
                   )
                 }
                 {
-                  isError && (
-                    <p className={styles.error} style={{fontSize: 12}}>Usuario o contraseña incorrectos</p> 
+                  serverError && (
+                    <p className={styles.error} style={{fontSize: 12}}>{serverError}</p> 
                   )
                 }
-              </div>
+              </div>  
               <div>
-                <label>Contraseña</label>
+                <label>Contraseña</label>
                 <input  
                   type="password"
-                  placeholder="Contraseña"
+                  placeholder="Contraseña"
                   onChange={handleChange}
                   name="password"
                   value={login.password}
                 />
                 {
-                  errorMessage.password && (
-                    <p className={styles.error} style={{fontSize: 12}}>{errorMessage.password}</p>
+                  validationErrors.password && (
+                    <p className={styles.error} style={{fontSize: 12}}>{validationErrors.password}</p>
                   )
                 }
               </div>
               <div>
-                <p style={{fontSize: 12}}>¿Olvidaste tu contraseña?</p>
+                <p style={{fontSize: 12}}>¿Olvidaste tu contraseña?</p>
               </div>
               <button
                 onClick={() => {
-                  // setLogin({
-                  //   numIdent: "",
-                  //   password: "",
-                  // })
                   onSubmit()
                 }} 
                 style={{ backgroundColor: THEME.blue }}
                 disabled={isLoading}
-                  
               >
                 {isLoading ? "....." : "Ingresar"}
               </button>
